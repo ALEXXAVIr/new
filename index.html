@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#06050F">
+<title>UniMarket — El marketplace universitario</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
+
+<style>
+/* ═══════════════════════════════════════
+   MOBILE-FIRST: base = 375px (iPhone SE)
+   Luego se escalan desktop, tablet.
+═══════════════════════════════════════ */
+:root {
+  --bg:      #06050F;
+  --surf:    rgba(255,255,255,0.04);
+  --surf2:   rgba(255,255,255,0.07);
+  --border:  rgba(255,255,255,0.08);
+  --text:    #EDE9FF;
+  --text2:   #9A94B8;
+  --text3:   #4A4668;
+
+  --violet:  #8B5CF6;
+  --vlight:  #A78BFA;
+  --magenta: #D946EF;
+  --coral:   #FF4D35;
+  --cyan:    #06EAD0;
+  --lime:    #BEFF2E;
+  --amber:   #FFAC30;
+  --pink:    #FF6EB4;
+  --wa:      #25D366;
+  --wa-dark: #128C7E;
+
+  --grad: linear-gradient(135deg,#8B5CF6 0%,#D946EF 50%,#FF4D35 100%);
+
+  /* Spacing tokens — fácil de ajustar */
+  --px: 16px;          /* padding horizontal móvil */
+  --gap: 12px;         /* gap feed móvil */
+  --r:  18px;          /* border-radius tarjeta */
+  --nav-h: 58px;
+  --bnav-h: 64px;
+}
+
+*, *::before, *::after { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+html { scroll-behavior:smooth; -webkit-text-size-adjust:100%; }
+
+body {
+  font-family:'DM Sans',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100svh;
+  overflow-x:hidden;
+  padding-bottom:calc(var(--bnav-h) + env(safe-area-inset-bottom));
+}
+
+/* ─── ORBS (reducidos en móvil para perf) ─── */
+.orb {
+  position:fixed; border-radius:50%; filter:blur(70px);
+  pointer-events:none; z-index:0; opacity:0.18;
+  animation:orbFloat linear infinite;
+}
+.orb1 { width:300px;height:300px; background:var(--violet); left:-20%;top:-10%; animation-duration:22s; }
+.orb2 { width:220px;height:220px; background:var(--magenta); right:-10%;top:25%; animation-duration:18s;animation-delay:-6s; }
+.orb3 { width:250px;height:250px; background:var(--coral); left:25%;bottom:-10%; animation-duration:25s;animation-delay:-12s; }
+@keyframes orbFloat {
+  0%   {transform:translate(0,0) scale(1);}
+  33%  {transform:translate(20px,-30px) scale(1.05);}
+  66%  {transform:translate(-15px,20px) scale(0.95);}
+  100% {transform:translate(0,0) scale(1);}
+}
+
+/* ─── CANVAS PARTICLES ─── */
+#bgCanvas { position:fixed;inset:0;z-index:0;pointer-events:none; }
+
+/* ─── NAV ─── */
+nav {
+  position:sticky; top:0; z-index:100;
+  background:rgba(6,5,15,0.82);
+  backdrop-filter:blur(24px) saturate(160%);
+  -webkit-backdrop-filter:blur(24px) saturate(160%);
+  border-bottom:1px solid var(--border);
+  height:var(--nav-h);
+  padding:0 var(--px);
+  display:flex; align-items:center; gap:12px;
+  animation:slideDown 0.5s cubic-bezier(0.16,1,0.3,1) both;
+}
+@keyframes slideDown { from{transform:translateY(-100%);opacity:0} to{transform:translateY(0);opacity:1} }
+
+.logo {
+  font-family:'Syne',sans-serif; font-weight:800; font-size:20px;
+  letter-spacing:-0.6px; color:var(--text); text-decoration:none;
+  display:flex; align-items:center; gap:7px; flex-shrink:0;
+}
+.logo-icon {
+  width:28px;height:28px; border-radius:7px;
+  background:var(--grad);
+  display:flex; align-items:center; justify-content:center;
+  font-size:13px; font-weight:900; color:#fff;
+  animation:logoPulse 3s ease-in-out infinite;
+  box-shadow:0 0 16px rgba(139,92,246,0.45);
+}
+@keyframes logoPulse {
+  0%,100%{box-shadow:0 0 16px rgba(139,92,246,0.45);}
+  50%{box-shadow:0 0 30px rgba(217,70,239,0.65),0 0 50px rgba(139,92,246,0.25);}
+}
+
+/* Barra de búsqueda — ocupa todo el espacio disponible */
+.search-wrap { flex:1; position:relative; min-width:0; }
+.search-wrap input {
+  width:100%;
+  background:var(--surf);
+  border:1px solid var(--border);
+  border-radius:100px;
+  padding:10px 16px 10px 38px;
+  color:var(--text); font-family:'DM Sans',sans-serif; font-size:14px;
+  outline:none; transition:all 0.25s;
+  -webkit-backdrop-filter:blur(10px);
+}
+.search-wrap input::placeholder { color:var(--text3); }
+.search-wrap input:focus {
+  border-color:var(--violet);
+  background:rgba(139,92,246,0.09);
+  box-shadow:0 0 0 3px rgba(139,92,246,0.14);
+}
+.s-ico { position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text3);pointer-events:none; }
+
+/* Avatar — siempre visible en móvil */
+.nav-avatar {
+  width:34px;height:34px; border-radius:50%;
+  background:var(--grad); display:flex; align-items:center; justify-content:center;
+  font-size:11px; font-weight:700; color:#fff; cursor:pointer; flex-shrink:0;
+  box-shadow:0 0 0 2px rgba(139,92,246,0.3);
+  transition:box-shadow 0.2s;
+  min-width:34px;
+}
+
+/* Botón publicar — solo texto en móvil muy pequeño */
+.btn-pub {
+  display:inline-flex; align-items:center; gap:5px;
+  padding:8px 14px; border-radius:100px;
+  background:var(--grad); color:#fff; font-weight:600; font-size:13px;
+  border:none; cursor:pointer; white-space:nowrap; flex-shrink:0;
+  box-shadow:0 3px 16px rgba(139,92,246,0.4);
+  transition:all 0.2s;
+}
+.btn-pub:active { transform:scale(0.95); }
+
+/* ─── HERO ─── */
+.hero {
+  position:relative; z-index:1;
+  padding:28px var(--px) 0;
+  animation:fadeUp 0.7s cubic-bezier(0.16,1,0.3,1) 0.2s both;
+}
+@keyframes fadeUp { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
+
+.hero h1 {
+  font-family:'Syne',sans-serif;
+  font-size:clamp(28px,8vw,54px);
+  font-weight:800; line-height:1.05; letter-spacing:-1px;
+}
+.grad-text {
+  background:var(--grad);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  background-clip:text; background-size:200% 200%;
+  animation:gradShift 4s ease-in-out infinite;
+}
+@keyframes gradShift { 0%,100%{background-position:0% 50%} 50%{background-position:100% 50%} }
+
+.hero-sub { color:var(--text2); font-size:14px; margin-top:8px; line-height:1.55; }
+
+/* Stats — fila horizontal en móvil */
+.stats-row {
+  display:flex; gap:0; margin-top:20px;
+  background:var(--surf); border:1px solid var(--border);
+  border-radius:14px; overflow:hidden;
+}
+.stat {
+  flex:1; text-align:center;
+  padding:14px 8px;
+  position:relative;
+}
+.stat:not(:last-child)::after {
+  content:''; position:absolute; right:0; top:20%; bottom:20%;
+  width:1px; background:var(--border);
+}
+.stat-num {
+  font-family:'Syne',sans-serif; font-size:22px; font-weight:800;
+  background:var(--grad); -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent; background-clip:text;
+  display:block;
+}
+.stat-label { font-size:10px; color:var(--text3); letter-spacing:0.8px; text-transform:uppercase; margin-top:2px; display:block; }
+
+/* ─── TICKER ─── */
+.ticker-wrap {
+  position:relative; z-index:1; overflow:hidden;
+  border-top:1px solid var(--border); border-bottom:1px solid var(--border);
+  margin-top:20px; padding:10px 0;
+  background:rgba(139,92,246,0.04);
+}
+.ticker { display:flex; gap:40px; width:max-content; animation:ticker 26s linear infinite; }
+.ticker-item { display:flex; align-items:center; gap:8px; white-space:nowrap; font-size:12px; color:var(--text2); font-weight:500; }
+.t-dot { width:5px;height:5px; border-radius:50%; flex-shrink:0; }
+@keyframes ticker { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+/* ─── SECCIÓN ─── */
+.section { position:relative; z-index:1; padding:22px var(--px) 0; }
+.sec-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+.sec-lbl { font-size:10px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--text3); }
+.see-all { font-size:12px; color:var(--vlight); text-decoration:none; }
+
+/* ─── CATEGORÍAS — scroll horizontal táctil ─── */
+.cats {
+  display:flex; gap:8px; overflow-x:auto; padding-bottom:4px;
+  scrollbar-width:none;
+  /* Inercia nativa en iOS */
+  -webkit-overflow-scrolling:touch;
+  scroll-snap-type:x mandatory;
+}
+.cats::-webkit-scrollbar { display:none; }
+.cat-chip {
+  display:inline-flex; align-items:center; gap:6px;
+  padding:10px 16px; border-radius:100px;
+  font-size:13px; font-weight:500; color:var(--text2);
+  background:var(--surf); border:1px solid var(--border);
+  cursor:pointer; white-space:nowrap; flex-shrink:0;
+  /* Tamaño mínimo táctil 44px de alto */
+  min-height:44px;
+  scroll-snap-align:start;
+  transition:all 0.22s cubic-bezier(0.34,1.56,0.64,1);
+  -webkit-backdrop-filter:blur(10px);
+}
+.cat-chip:active { transform:scale(0.95); }
+.cat-chip.active {
+  background:var(--grad); border-color:transparent; color:#fff;
+  font-weight:700; box-shadow:0 4px 18px rgba(139,92,246,0.38);
+}
+.cat-icon { font-size:16px; }
+
+/* ─── FILTROS ─── */
+.filters-bar {
+  position:relative; z-index:1;
+  padding:14px var(--px) 0;
+  display:flex; gap:7px; align-items:center;
+  overflow-x:auto; -webkit-overflow-scrolling:touch;
+  scrollbar-width:none;
+}
+.filters-bar::-webkit-scrollbar { display:none; }
+
+.f-pill {
+  display:inline-flex; align-items:center; gap:4px;
+  padding:8px 14px; border-radius:100px; min-height:36px;
+  background:transparent; border:1px solid var(--border);
+  font-family:'DM Sans',sans-serif; font-size:12px; color:var(--text2);
+  cursor:pointer; transition:all 0.2s; white-space:nowrap; flex-shrink:0;
+}
+.f-pill:active { transform:scale(0.95); }
+.f-pill.on { background:rgba(139,92,246,0.12); border-color:rgba(139,92,246,0.4); color:var(--vlight); }
+
+/* ─── LIVE CHIP ─── */
+.live-chip {
+  display:inline-flex; align-items:center; gap:6px;
+  padding:5px 12px; border-radius:100px;
+  background:rgba(255,77,53,0.1); border:1px solid rgba(255,77,53,0.25);
+  font-size:11px; font-weight:700; letter-spacing:0.6px; color:var(--coral);
+  text-transform:uppercase;
+}
+.live-dot { width:6px;height:6px; border-radius:50%; background:var(--coral); animation:pulse 1.3s ease-in-out infinite; }
+@keyframes pulse { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.6);opacity:0.5} }
+
+/* ═══════════════════════════════════════
+   FEED — Mobile First: 1 columna default
+═══════════════════════════════════════ */
+.feed {
+  position:relative; z-index:1;
+  padding:16px var(--px) 24px;
+  display:grid; gap:var(--gap);
+  grid-template-columns:1fr;           /* 1 col en móvil */
+  align-items:start;
+}
+
+/* ─── CARD ─── */
+.card {
+  background:var(--surf);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  overflow:hidden; cursor:pointer;
+  display:flex; flex-direction:column;
+  -webkit-backdrop-filter:blur(16px);
+  backdrop-filter:blur(16px);
+  transition:border-color 0.25s, box-shadow 0.25s;
+  opacity:0; transform:translateY(24px);
+  /* Evitar que el tilt 3D rompa en móvil */
+  will-change:transform;
+}
+.card.visible { animation:cardIn 0.5s cubic-bezier(0.34,1.56,0.64,1) both; }
+@keyframes cardIn {
+  from{opacity:0;transform:translateY(24px) scale(0.97);}
+  to  {opacity:1;transform:translateY(0)    scale(1);}
+}
+
+/* FEATURED — full width en todos los tamaños */
+.card-featured {
+  grid-column:1/-1;
+  flex-direction:column;          /* stack en móvil */
+}
+
+/* ─── IMAGEN ─── */
+.c-img {
+  position:relative; overflow:hidden;
+  height:180px; flex-shrink:0;     /* más baja en móvil */
+}
+.c-img::after {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(180deg,transparent 35%,rgba(6,5,15,0.75) 100%);
+}
+.c-img svg { width:100%;height:100%;display:block;transition:transform 0.4s ease; }
+
+/* ─── BADGE ─── */
+.badge {
+  position:absolute; top:10px; left:10px; z-index:2;
+  padding:4px 10px; border-radius:100px;
+  font-size:9px; font-weight:800; letter-spacing:0.8px; text-transform:uppercase;
+}
+.b-new   { background:var(--lime); color:#050F03; }
+.b-used  { background:var(--amber); color:#1A0D00; }
+.b-svc   { background:var(--violet); color:#fff; box-shadow:0 0 10px rgba(139,92,246,0.55); }
+.b-event { background:var(--magenta); color:#fff; box-shadow:0 0 10px rgba(217,70,239,0.55); }
+.b-house { background:var(--cyan); color:#001A18; }
+.b-free  { background:var(--coral); color:#fff; box-shadow:0 0 10px rgba(255,77,53,0.55); }
+
+/* ─── SAVE ─── */
+.save-btn {
+  position:absolute; top:8px; right:8px; z-index:2;
+  width:36px; height:36px; border-radius:50%;        /* 36px — táctil ok */
+  background:rgba(6,5,15,0.65); border:1px solid rgba(255,255,255,0.12);
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; font-size:17px; color:var(--text2);
+  -webkit-backdrop-filter:blur(10px);
+  transition:all 0.2s cubic-bezier(0.34,1.56,0.64,1);
+}
+.save-btn:active { transform:scale(0.88); }
+.save-btn.saved { color:var(--pink); border-color:var(--pink); box-shadow:0 0 12px rgba(255,110,180,0.5); }
+
+/* ─── CUERPO ─── */
+.c-body { padding:14px 14px 10px; display:flex; flex-direction:column; gap:6px; flex:1; }
+.c-cat  { font-size:9px; font-weight:800; letter-spacing:1.8px; text-transform:uppercase; color:var(--text3); }
+.c-title {
+  font-family:'Syne',sans-serif; font-size:14px; font-weight:600; color:var(--text);
+  line-height:1.32; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+}
+.c-price {
+  font-family:'Syne',sans-serif; font-size:20px; font-weight:800;
+  background:var(--grad); -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent; background-clip:text;
+  background-size:200%; animation:gradShift 4s ease-in-out infinite;
+  margin-top:2px;
+}
+.c-price.free  { background:linear-gradient(135deg,var(--cyan),var(--lime)); -webkit-background-clip:text; background-clip:text; }
+.c-price .per  { font-size:11px; font-weight:400; -webkit-text-fill-color:var(--text2); }
+
+/* ─── WHATSAPP BUTTON — protagonista ─── */
+.wa-btn {
+  display:flex; align-items:center; justify-content:center; gap:7px;
+  margin:6px 14px 14px;
+  padding:13px;                          /* alto generoso — táctil */
+  border-radius:12px;
+  background:linear-gradient(135deg,#25D366 0%,#128C7E 100%);
+  color:#fff; font-family:'DM Sans',sans-serif;
+  font-size:14px; font-weight:700;
+  border:none; cursor:pointer; text-decoration:none;
+  box-shadow:0 4px 18px rgba(37,211,102,0.35);
+  transition:all 0.2s cubic-bezier(0.34,1.56,0.64,1);
+  position:relative; overflow:hidden;
+  letter-spacing:0.2px;
+}
+.wa-btn::before {
+  content:''; position:absolute; inset:0;
+  background:rgba(255,255,255,0.12);
+  transform:translateX(-100%); transition:transform 0.3s ease;
+}
+.wa-btn:hover::before { transform:translateX(0); }
+.wa-btn:active { transform:scale(0.96); box-shadow:0 2px 10px rgba(37,211,102,0.3); }
+
+/* SVG WhatsApp icon */
+.wa-icon { width:20px;height:20px; flex-shrink:0; }
+
+/* ─── SELLER ROW ─── */
+.c-foot {
+  display:flex; align-items:center; gap:8px;
+  padding:9px 14px;
+  border-top:1px solid var(--border);
+  background:rgba(255,255,255,0.015);
+}
+.s-av {
+  width:28px;height:28px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:9px; font-weight:800; flex-shrink:0;
+}
+.s-name { font-size:12px; color:var(--text2); flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.s-uni  { font-size:10px; color:var(--text3); background:var(--surf2); border:1px solid var(--border); padding:2px 7px; border-radius:100px; flex-shrink:0; }
+.c-time { font-size:11px; color:var(--text3); flex-shrink:0; }
+
+/* ─── FEATURED CONTENT ─── */
+.feat-body {
+  padding:24px 20px 20px;
+  display:flex; flex-direction:column; gap:14px;
+}
+.feat-tag {
+  display:inline-flex; align-items:center; gap:6px;
+  padding:5px 12px; border-radius:100px; width:fit-content;
+  border:1px solid rgba(139,92,246,0.35);
+  background:rgba(139,92,246,0.09);
+  font-size:10px; font-weight:800; letter-spacing:1px; text-transform:uppercase;
+  color:var(--vlight);
+  animation:tagGlow 2.5s ease-in-out infinite;
+}
+@keyframes tagGlow { 0%,100%{box-shadow:none} 50%{box-shadow:0 0 10px rgba(139,92,246,0.35)} }
+.feat-dot { width:6px;height:6px; border-radius:50%; background:var(--lime); animation:pulse 1.8s ease-in-out infinite; }
+
+.feat-title { font-family:'Syne',sans-serif; font-size:clamp(20px,5vw,30px); font-weight:800; line-height:1.12; letter-spacing:-0.3px; }
+.feat-desc  { font-size:13px; color:var(--text2); line-height:1.6; }
+.feat-price { font-family:'Syne',sans-serif; font-size:clamp(28px,6vw,40px); font-weight:800; background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; background-size:200%; animation:gradShift 4s ease-in-out infinite; }
+.feat-seller { display:flex; align-items:center; gap:10px; }
+
+/* ─── PROMO CARD ─── */
+.promo {
+  grid-column:1/-1;
+  border-radius:var(--r); padding:24px 20px;
+  display:flex; flex-direction:column; gap:12px;
+  cursor:pointer; overflow:hidden; position:relative;
+  background:linear-gradient(135deg,#1a0a2e 0%,#0d1a0a 100%);
+  border:1px solid rgba(190,255,46,0.18);
+  transition:transform 0.25s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.25s;
+  opacity:0; transform:translateY(24px);
+}
+.promo.visible { animation:cardIn 0.5s cubic-bezier(0.34,1.56,0.64,1) 0.35s both; }
+.promo::before { content:''; position:absolute; inset:0; background:var(--grad); opacity:0.06; transition:opacity 0.25s; }
+.promo:active { transform:scale(0.98); }
+.promo-tag   { font-size:10px; font-weight:800; letter-spacing:2px; text-transform:uppercase; color:var(--lime); }
+.promo-title { font-family:'Syne',sans-serif; font-size:20px; font-weight:800; color:var(--text); line-height:1.2; }
+.promo-sub   { font-size:13px; color:var(--text2); }
+.promo-cta {
+  display:inline-flex; align-items:center; gap:6px;
+  background:var(--lime); color:#050F03; padding:11px 20px;
+  border-radius:100px; font-size:13px; font-weight:800; width:fit-content;
+  box-shadow:0 0 18px rgba(190,255,46,0.28);
+  transition:transform 0.2s;
+}
+
+/* ─── BOTTOM NAV ─── */
+.bnav {
+  position:fixed; bottom:0; left:0; right:0; z-index:150;
+  background:rgba(6,5,15,0.94);
+  -webkit-backdrop-filter:blur(24px);
+  backdrop-filter:blur(24px);
+  border-top:1px solid var(--border);
+  padding-bottom:env(safe-area-inset-bottom);
+  height:calc(var(--bnav-h) + env(safe-area-inset-bottom));
+}
+.bnav-inner { display:flex; justify-content:space-around; height:var(--bnav-h); }
+.bnav-item {
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:3px; flex:1; cursor:pointer; color:var(--text3);
+  transition:color 0.2s; font-size:10px; font-weight:500;
+  min-height:44px;                      /* táctil mínimo */
+  position:relative;
+}
+.bnav-item.active { color:var(--vlight); }
+.bnav-item.active::after {
+  content:''; position:absolute; top:0; left:30%; right:30%;
+  height:2px; background:var(--grad); border-radius:0 0 2px 2px;
+}
+/* Botón central destacado */
+.bnav-pub {
+  width:48px; height:48px; border-radius:14px;
+  background:var(--grad); display:flex; align-items:center; justify-content:center;
+  font-size:24px; color:#fff; margin-bottom:2px;
+  box-shadow:0 4px 16px rgba(139,92,246,0.45);
+  animation:logoPulse 3s ease-in-out infinite;
+}
+.bnav-icon { font-size:22px; line-height:1; }
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar { width:4px;height:4px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:rgba(139,92,246,0.3); border-radius:2px; }
+
+/* ═══════════════════════════════════════
+   TABLET — 2 columnas ≥ 540px
+═══════════════════════════════════════ */
+@media(min-width:540px){
+  :root { --px:20px; --gap:14px; }
+  .feed { grid-template-columns:repeat(2,1fr); }
+  .card-featured { flex-direction:row; }
+  .card-featured .c-img { height:auto; min-height:220px; flex:1; }
+  .c-img { height:190px; }
+}
+
+/* ═══════════════════════════════════════
+   DESKTOP — 3 columnas ≥ 900px
+═══════════════════════════════════════ */
+@media(min-width:900px){
+  :root { --px:28px; --gap:18px; }
+  body { cursor:none; padding-bottom:0; }
+  .bnav { display:none; }
+  nav { height:68px; gap:18px; padding:0 var(--px); }
+  .logo { font-size:22px; }
+  .logo-icon { width:30px;height:30px; }
+  .btn-pub { font-size:13px; padding:9px 20px; }
+  .hero { padding:52px var(--px) 0; display:flex; align-items:flex-end; justify-content:space-between; gap:24px; flex-wrap:wrap; }
+  .hero h1 { font-size:clamp(36px,4vw,58px); }
+  .stats-row { background:transparent; border:none; border-radius:0; margin-top:0; }
+  .stat { padding:0; }
+  .stat:not(:last-child)::after { display:none; }
+  .stats-row { gap:32px; }
+  .stat-num { font-size:26px; }
+  .feed { grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); }
+  .card-featured .feat-body { padding:36px 32px; }
+  .c-img { height:200px; }
+  #cursor,#cursor-trail { display:block; }
+  .card:hover { border-color:rgba(139,92,246,0.5); box-shadow:0 0 0 1px rgba(139,92,246,0.18), 0 20px 55px rgba(0,0,0,0.55), 0 0 35px rgba(139,92,246,0.1); }
+  .card:hover .c-img svg { transform:scale(1.04); }
+  .wa-btn:hover { transform:translateY(-2px); box-shadow:0 8px 28px rgba(37,211,102,0.45); }
+}
+
+/* ═══════════════════════════════════════
+   CURSOR DESKTOP (oculto en táctil)
+═══════════════════════════════════════ */
+#cursor, #cursor-trail { display:none; }
+@media(min-width:900px){
+  #cursor {
+    display:block; position:fixed; z-index:9999; pointer-events:none;
+    width:10px;height:10px; background:var(--vlight); border-radius:50%;
+    transform:translate(-50%,-50%); mix-blend-mode:screen;
+    transition:width 0.18s,height 0.18s,background 0.18s;
+  }
+  #cursor-trail {
+    display:block; position:fixed; z-index:9998; pointer-events:none;
+    width:34px;height:34px; border:1px solid rgba(139,92,246,0.35); border-radius:50%;
+    transform:translate(-50%,-50%);
+  }
+}
+
+/* ═══════════════════════════════════════
+   CARD FEATURED: imagen + contenido
+   responsive extra pequeño
+═══════════════════════════════════════ */
+@media(max-width:359px){
+  .cat-chip { padding:9px 13px; font-size:12px; }
+  .logo { font-size:18px; }
+  .wa-btn { font-size:13px; }
+}
+</style>
+</head>
+<body>
+
+<!-- CURSOR (desktop) -->
+<div id="cursor"></div>
+<div id="cursor-trail"></div>
+
+<!-- ORBS -->
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+
+<!-- CANVAS -->
+<canvas id="bgCanvas"></canvas>
+
+<!-- ═══ NAV ═══ -->
+<nav>
+  <a href="#" class="logo">
+    <div class="logo-icon">U</div>
+    UniMarket
+  </a>
+  <div class="search-wrap">
+    <svg class="s-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input type="text" id="searchInput" placeholder="Buscar…" autocomplete="off" inputmode="search">
+  </div>
+  <button class="btn-pub" onclick="alert('¡Próximamente!')">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    Publicar
+  </button>
+  <div class="nav-avatar">MG</div>
+</nav>
+
+<!-- ═══ HERO ═══ -->
+<div class="hero">
+  <div class="hero-left">
+    <h1>Tu campus,<br><span class="grad-text">un mercado.</span></h1>
+    <p class="hero-sub">Compra, vende y conecta con universitarios cerca de ti. Gratis, rápido, sin comisiones.</p>
+  </div>
+  <div class="stats-row">
+    <div class="stat"><span class="stat-num" data-target="2400">0</span><span class="stat-label">Publicaciones</span></div>
+    <div class="stat"><span class="stat-num" data-target="847">0</span><span class="stat-label">Estudiantes</span></div>
+    <div class="stat"><span class="stat-num" data-target="12">0</span><span class="stat-label">Universidades</span></div>
+  </div>
+</div>
+
+<!-- ═══ TICKER ═══ -->
+<div class="ticker-wrap">
+  <div class="ticker">
+    <span class="ticker-item"><span class="t-dot" style="background:var(--violet)"></span>MacBook Pro M2 — Bs 9,800</span>
+    <span class="ticker-item"><span class="t-dot" style="background:var(--lime)"></span>Clases de Cálculo — Bs 40/h</span>
+    <span class="ticker-item"><span class="t-dot" style="background:var(--coral)"></span>iPad + Pencil — Bs 4,200</span>
+    <span class="ticker-item"><span class="t-dot" style="background:var(--cyan)"></span>Habitación Miraflores — Bs 1,200/mes</span>
+    <span class="ticker-item"><span class="t-dot" style="background:var(--magenta)"></span>Noche de Talentos — Bs 25</span>
+    <span class="ticker-item"><span class="t-dot" style="background:var(--amber)"></span>Pack Ingeniería — GRATIS</span>
+    <span class="ticker-item"><span class="t-dot" style="background:var(--pink)"></span>Diseño logos — Bs 150</span>
+    <!-- duplicado para loop infinito -->
+    <span class="ticker-item"><span class="t-dot" style="background:var(--violet)"></span>MacBook Pro M2 — Bs 9,800</span>
+    <span class="ticker-item"><span class="t-dot" style="background:var(--lime)"></span>Clases de Cálculo — Bs 40/h</span>
+    <span class="ticker-item"><span class="t-dot" style="background:var(--coral)"></span>iPad + Pencil — Bs 4,200</span>
+    <span class="ticker-item"><span class="t-dot" style="background:var(--cyan)"></span>Habitación Miraflores — Bs 1,200/mes</span>
+    <span class="ticker-item"><span class="t-dot" style="background:var(--magenta)"></span>Noche de Talentos — Bs 25</span>
+    <span class="ticker-item"><span class="t-dot" style="background:var(--amber)"></span>Pack Ingeniería — GRATIS</span>
+    <span class="ticker-item"><span class="t-dot" style="background:var(--pink)"></span>Diseño logos — Bs 150</span>
+  </div>
+</div>
+
+<!-- ═══ CATEGORÍAS ═══ -->
+<div class="section">
+  <div class="sec-head">
+    <div class="sec-lbl">Categorías</div>
+    <a href="#" class="see-all">Ver todas →</a>
+  </div>
+  <div class="cats" id="cats">
+    <div class="cat-chip active" data-cat="all"       onclick="filterCat(this)"><span class="cat-icon">✦</span>Todo</div>
+    <div class="cat-chip"        data-cat="libros"    onclick="filterCat(this)"><span class="cat-icon">📚</span>Libros</div>
+    <div class="cat-chip"        data-cat="tutorias"  onclick="filterCat(this)"><span class="cat-icon">🎓</span>Tutorías</div>
+    <div class="cat-chip"        data-cat="tecnologia"onclick="filterCat(this)"><span class="cat-icon">💻</span>Tecnología</div>
+    <div class="cat-chip"        data-cat="vivienda"  onclick="filterCat(this)"><span class="cat-icon">🏠</span>Vivienda</div>
+    <div class="cat-chip"        data-cat="eventos"   onclick="filterCat(this)"><span class="cat-icon">🎪</span>Eventos</div>
+    <div class="cat-chip"        data-cat="ropa"      onclick="filterCat(this)"><span class="cat-icon">👕</span>Ropa</div>
+    <div class="cat-chip"        data-cat="servicios" onclick="filterCat(this)"><span class="cat-icon">⚡</span>Servicios</div>
+  </div>
+</div>
+
+<!-- ═══ FILTROS ═══ -->
+<div class="filters-bar">
+  <button class="f-pill" onclick="this.classList.toggle('on')">Nuevo</button>
+  <button class="f-pill on" onclick="this.classList.toggle('on')">Menos de Bs 500</button>
+  <button class="f-pill" onclick="this.classList.toggle('on')">Mi U</button>
+  <button class="f-pill" onclick="this.classList.toggle('on')">Con fotos</button>
+</div>
+
+<!-- Live -->
+<div class="section" style="padding-top:16px">
+  <div class="live-chip"><span class="live-dot"></span>3 nuevos en la última hora</div>
+</div>
+
+<!-- ═══ FEED ═══ -->
+<div class="feed" id="feed">
+
+  <!-- ★ DESTACADO ─────────────────────────────── -->
+  <div class="card card-featured">
+    <div class="c-img" style="background:linear-gradient(135deg,#120820,#1a0d30)">
+      <svg viewBox="0 0 400 220" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="gf1" cx="40%" cy="50%" r="60%"><stop offset="0%" stop-color="#8B5CF6" stop-opacity=".3"/><stop offset="100%" stop-opacity="0"/></radialGradient>
+          <filter id="gl"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <rect width="400" height="220" fill="#120820"/>
+        <circle cx="180" cy="110" r="130" fill="url(#gf1)"/>
+        <rect x="95" y="55" width="190" height="120" rx="8" fill="#1E1530" stroke="#8B5CF6" stroke-width="1.5" filter="url(#gl)"/>
+        <rect x="106" y="65" width="168" height="98" rx="4" fill="#0D0914"/>
+        <rect x="116" y="75" width="70" height="8" rx="4" fill="#BEFF2E" opacity=".9"/>
+        <rect x="116" y="89" width="130" height="4" rx="2" fill="#2A2040"/>
+        <rect x="116" y="99" width="110" height="4" rx="2" fill="#2A2040"/>
+        <rect x="116" y="118" width="48" height="22" rx="6" fill="#8B5CF6" filter="url(#gl)"/>
+        <rect x="77" y="175" width="230" height="8" rx="3" fill="#1A1228"/>
+        <circle cx="70" cy="50" r="4" fill="#BEFF2E" opacity=".6" filter="url(#gl)"/>
+        <circle cx="340" cy="165" r="3" fill="#D946EF" opacity=".7" filter="url(#gl)"/>
+        <circle cx="330" cy="40" r="5" fill="#8B5CF6" opacity=".5" filter="url(#gl)"/>
+      </svg>
+      <span class="badge b-new">Nuevo</span>
+      <button class="save-btn" onclick="toggleSave(this,event)">♡</button>
+    </div>
+    <div class="feat-body">
+      <div>
+        <div class="feat-tag"><span class="feat-dot"></span>Destacado · Tecnología</div>
+        <h2 class="feat-title" style="margin-top:12px">MacBook Pro 14"<br>Chip M2 — como nuevo</h2>
+        <p class="feat-desc" style="margin-top:8px">4 meses de uso, caja original. Batería 99%. Perfecto para diseño y desarrollo.</p>
+      </div>
+      <div>
+        <div class="feat-price">Bs 9,800</div>
+        <div class="feat-seller" style="margin-top:12px">
+          <div class="s-av" style="background:var(--grad);width:32px;height:32px;font-size:10px;color:#fff">AR</div>
+          <div><div style="font-size:13px;font-weight:600">Adrián R.</div><div style="font-size:11px;color:var(--text2)">UMSA · 2h</div></div>
+        </div>
+      </div>
+    </div>
+    <!-- WA BUTTON FEATURED -->
+    <a class="wa-btn" href="https://wa.me/59170000001?text=Hola%20Adrián!%20Vi%20tu%20MacBook%20en%20UniMarket%20y%20me%20interesa%20%F0%9F%92%BB" target="_blank" onclick="event.stopPropagation()">
+      <svg class="wa-icon" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M16 2C8.28 2 2 8.28 2 16c0 2.46.66 4.77 1.8 6.77L2 30l7.42-1.77A13.93 13.93 0 0016 30c7.72 0 14-6.28 14-14S23.72 2 16 2z" fill="rgba(255,255,255,0.15)"/>
+        <path d="M16 3.8C9.27 3.8 3.8 9.27 3.8 16c0 2.3.62 4.46 1.7 6.33L3.8 28.2l6.05-1.68A12.1 12.1 0 0016 28.2c6.73 0 12.2-5.47 12.2-12.2S22.73 3.8 16 3.8z" fill="white"/>
+        <path d="M22.3 19.64c-.3-.15-1.77-.87-2.04-.97-.28-.1-.48-.15-.68.15s-.78.97-.96 1.17c-.17.2-.35.22-.65.07a8.17 8.17 0 01-2.4-1.48 9.05 9.05 0 01-1.66-2.07c-.17-.3-.02-.46.13-.6.13-.13.3-.34.45-.5.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.68-1.63-.93-2.24-.24-.58-.5-.5-.68-.51l-.58-.01c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.27.5 1.7.63.72.23 1.37.2 1.89.12.58-.09 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35z" fill="#25D366"/>
+      </svg>
+      Contactar por WhatsApp
+    </a>
+    <div class="c-foot">
+      <div class="s-av" style="background:var(--grad);width:26px;height:26px;font-size:9px;color:#fff">AR</div>
+      <span class="s-name">Adrián R.</span>
+      <span class="s-uni">UMSA</span>
+      <span class="c-time">2h</span>
+    </div>
+  </div>
+
+  <!-- ★ LIBROS ─────────────────────────────────── -->
+  <div class="card" data-cat="libros">
+    <div class="c-img" style="background:linear-gradient(135deg,#1C1810,#0D1208)">
+      <svg viewBox="0 0 260 180" xmlns="http://www.w3.org/2000/svg">
+        <defs><radialGradient id="gb" cx="50%" cy="50%" r="60%"><stop offset="0%" stop-color="#FFAC30" stop-opacity=".25"/><stop offset="100%" stop-opacity="0"/></radialGradient></defs>
+        <rect width="260" height="180" fill="#1C1810"/>
+        <circle cx="130" cy="90" r="80" fill="url(#gb)"/>
+        <rect x="42" y="38" width="92" height="110" rx="5" fill="#251E10" stroke="#FFAC30" stroke-width="1.5"/>
+        <rect x="42" y="38" width="8" height="110" rx="3" fill="#FFAC30" opacity=".9"/>
+        <rect x="58" y="52" width="58" height="6" rx="3" fill="#FFAC30" opacity=".9"/>
+        <rect x="58" y="65" width="48" height="3" rx="2" fill="#3A3020"/>
+        <rect x="58" y="74" width="52" height="3" rx="2" fill="#3A3020"/>
+        <rect x="58" y="83" width="44" height="3" rx="2" fill="#3A3020"/>
+        <rect x="144" y="56" width="68" height="88" rx="4" fill="#201C10" stroke="#2A2818" stroke-width="1"/>
+        <rect x="144" y="56" width="6" height="88" rx="2" fill="#3A3020"/>
+        <rect x="158" y="66" width="42" height="4" rx="2" fill="#FFAC30" opacity=".6"/>
+        <circle cx="194" cy="38" r="5" fill="#FFAC30" opacity=".4"/>
+      </svg>
+      <span class="badge b-used">Usado</span>
+      <button class="save-btn" onclick="toggleSave(this,event)">♡</button>
+    </div>
+    <div class="c-body">
+      <div class="c-cat">Libros</div>
+      <div class="c-title">Cálculo Integral — Stewart + Geometría Analítica</div>
+      <div class="c-price">Bs 85</div>
+    </div>
+    <a class="wa-btn" href="https://wa.me/59170000002?text=Hola%20Laura!%20Vi%20los%20libros%20de%20Cálculo%20en%20UniMarket%20%F0%9F%93%9A" target="_blank" onclick="event.stopPropagation()">
+      <svg class="wa-icon" viewBox="0 0 32 32" fill="none"><path d="M16 3.8C9.27 3.8 3.8 9.27 3.8 16c0 2.3.62 4.46 1.7 6.33L3.8 28.2l6.05-1.68A12.1 12.1 0 0016 28.2c6.73 0 12.2-5.47 12.2-12.2S22.73 3.8 16 3.8z" fill="rgba(255,255,255,0.2)"/><path d="M22.3 19.64c-.3-.15-1.77-.87-2.04-.97-.28-.1-.48-.15-.68.15s-.78.97-.96 1.17c-.17.2-.35.22-.65.07a8.17 8.17 0 01-2.4-1.48 9.05 9.05 0 01-1.66-2.07c-.17-.3-.02-.46.13-.6.13-.13.3-.34.45-.5.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.68-1.63-.93-2.24-.24-.58-.5-.5-.68-.51l-.58-.01c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.27.5 1.7.63.72.23 1.37.2 1.89.12.58-.09 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35z" fill="white"/></svg>
+      Contactar por WhatsApp
+    </a>
+    <div class="c-foot">
+      <div class="s-av" style="background:linear-gradient(135deg,#FFAC30,#FF6B30)">LP</div>
+      <span class="s-name">Laura P.</span>
+      <span class="s-uni">EMI</span>
+      <span class="c-time">3h</span>
+    </div>
+  </div>
+
+  <!-- ★ TUTORÍAS ──────────────────────────────── -->
+  <div class="card" data-cat="tutorias">
+    <div class="c-img" style="background:linear-gradient(135deg,#0A1220,#0D1828)">
+      <svg viewBox="0 0 260 180" xmlns="http://www.w3.org/2000/svg">
+        <defs><radialGradient id="gt" cx="50%" cy="40%" r="55%"><stop offset="0%" stop-color="#4A90FF" stop-opacity=".3"/><stop offset="100%" stop-opacity="0"/></radialGradient></defs>
+        <rect width="260" height="180" fill="#0A1220"/>
+        <circle cx="130" cy="85" r="80" fill="url(#gt)"/>
+        <circle cx="130" cy="68" r="36" fill="#12203A" stroke="#4A90FF" stroke-width="1.5"/>
+        <circle cx="130" cy="58" r="17" fill="#1A2E4A"/>
+        <ellipse cx="130" cy="80" rx="21" ry="9" fill="#1A2E4A"/>
+        <path d="M94 100 Q130 122 166 100" fill="#1A2E4A"/>
+        <text x="96" y="140" font-size="16" fill="#FFB830">★★★★★</text>
+        <rect x="75" y="148" width="110" height="22" rx="11" fill="#12203A" stroke="#4A90FF" stroke-width="1"/>
+        <text x="130" y="163" text-anchor="middle" font-size="9" fill="#6AACFF" font-family="sans-serif">Cálculo · Álgebra · Física</text>
+        <circle cx="70" cy="48" r="4" fill="#BEFF2E" opacity=".5"/>
+        <circle cx="195" cy="130" r="3" fill="#D946EF" opacity=".5"/>
+      </svg>
+      <span class="badge b-svc">Servicio</span>
+      <button class="save-btn" onclick="toggleSave(this,event)">♡</button>
+    </div>
+    <div class="c-body">
+      <div class="c-cat">Tutorías</div>
+      <div class="c-title">Clases de Cálculo, Álgebra y Física universitaria</div>
+      <div class="c-price">Bs 40<span class="per">/hora</span></div>
+    </div>
+    <a class="wa-btn" href="https://wa.me/59170000003?text=Hola%20José!%20Vi%20tus%20clases%20en%20UniMarket%20%F0%9F%8E%93" target="_blank" onclick="event.stopPropagation()">
+      <svg class="wa-icon" viewBox="0 0 32 32" fill="none"><path d="M16 3.8C9.27 3.8 3.8 9.27 3.8 16c0 2.3.62 4.46 1.7 6.33L3.8 28.2l6.05-1.68A12.1 12.1 0 0016 28.2c6.73 0 12.2-5.47 12.2-12.2S22.73 3.8 16 3.8z" fill="rgba(255,255,255,0.2)"/><path d="M22.3 19.64c-.3-.15-1.77-.87-2.04-.97-.28-.1-.48-.15-.68.15s-.78.97-.96 1.17c-.17.2-.35.22-.65.07a8.17 8.17 0 01-2.4-1.48 9.05 9.05 0 01-1.66-2.07c-.17-.3-.02-.46.13-.6.13-.13.3-.34.45-.5.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.68-1.63-.93-2.24-.24-.58-.5-.5-.68-.51l-.58-.01c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.27.5 1.7.63.72.23 1.37.2 1.89.12.58-.09 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35z" fill="white"/></svg>
+      Contactar por WhatsApp
+    </a>
+    <div class="c-foot">
+      <div class="s-av" style="background:linear-gradient(135deg,#4A90FF,#2FFFD0)">JM</div>
+      <span class="s-name">José M.</span>
+      <span class="s-uni">UMSA</span>
+      <span class="c-time">1d</span>
+    </div>
+  </div>
+
+  <!-- ★ PROMO ─────────────────────────────────── -->
+  <div class="promo">
+    <div class="promo-tag">✦ Para ti</div>
+    <div class="promo-title">¿Tienes algo que vender o ofrecer?</div>
+    <div class="promo-sub">Publica gratis en menos de 2 min. Llega a cientos de universitarios.</div>
+    <div class="promo-cta">Publicar ahora →</div>
+  </div>
+
+  <!-- ★ ROPA ──────────────────────────────────── -->
+  <div class="card" data-cat="ropa">
+    <div class="c-img" style="background:linear-gradient(135deg,#1A0A18,#200D20)">
+      <svg viewBox="0 0 260 180" xmlns="http://www.w3.org/2000/svg">
+        <defs><radialGradient id="gr" cx="50%" cy="50%" r="55%"><stop offset="0%" stop-color="#D946EF" stop-opacity=".25"/><stop offset="100%" stop-opacity="0"/></radialGradient></defs>
+        <rect width="260" height="180" fill="#1A0A18"/>
+        <circle cx="130" cy="90" r="80" fill="url(#gr)"/>
+        <path d="M88 50 L75 68 L52 80 L64 98 L82 89 L82 148 L178 148 L178 89 L196 98 L208 80 L185 68 L172 50 Q162 40 157 54 Q150 68 130 68 Q110 68 103 54 Q98 40 88 50Z" fill="#2D1228" stroke="#D946EF" stroke-width="1.5"/>
+        <rect x="108" y="110" width="44" height="28" rx="5" fill="#220F1E"/>
+        <text x="130" y="128" text-anchor="middle" font-size="9" fill="#D946EF" font-family="sans-serif" font-weight="bold">UMSA</text>
+      </svg>
+      <span class="badge b-used">Usado</span>
+      <button class="save-btn saved" onclick="toggleSave(this,event)">♥</button>
+    </div>
+    <div class="c-body">
+      <div class="c-cat">Ropa</div>
+      <div class="c-title">Hoodie universitario UMSA talla M — excelente estado</div>
+      <div class="c-price">Bs 120</div>
+    </div>
+    <a class="wa-btn" href="https://wa.me/59170000004?text=Hola%20Sofía!%20Vi%20el%20hoodie%20en%20UniMarket%20%F0%9F%91%95" target="_blank" onclick="event.stopPropagation()">
+      <svg class="wa-icon" viewBox="0 0 32 32" fill="none"><path d="M16 3.8C9.27 3.8 3.8 9.27 3.8 16c0 2.3.62 4.46 1.7 6.33L3.8 28.2l6.05-1.68A12.1 12.1 0 0016 28.2c6.73 0 12.2-5.47 12.2-12.2S22.73 3.8 16 3.8z" fill="rgba(255,255,255,0.2)"/><path d="M22.3 19.64c-.3-.15-1.77-.87-2.04-.97-.28-.1-.48-.15-.68.15s-.78.97-.96 1.17c-.17.2-.35.22-.65.07a8.17 8.17 0 01-2.4-1.48 9.05 9.05 0 01-1.66-2.07c-.17-.3-.02-.46.13-.6.13-.13.3-.34.45-.5.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.68-1.63-.93-2.24-.24-.58-.5-.5-.68-.51l-.58-.01c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.27.5 1.7.63.72.23 1.37.2 1.89.12.58-.09 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35z" fill="white"/></svg>
+      Contactar por WhatsApp
+    </a>
+    <div class="c-foot">
+      <div class="s-av" style="background:linear-gradient(135deg,#FF6EB4,#D946EF)">SC</div>
+      <span class="s-name">Sofía C.</span>
+      <span class="s-uni">UMSA</span>
+      <span class="c-time">2d</span>
+    </div>
+  </div>
+
+  <!-- ★ EVENTOS ──────────────────────────────── -->
+  <div class="card" data-cat="eventos">
+    <div class="c-img" style="background:linear-gradient(135deg,#0F0818,#180D22)">
+      <svg viewBox="0 0 260 180" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="ge" cx="50%" cy="50%" r="60%"><stop offset="0%" stop-color="#D946EF" stop-opacity=".35"/><stop offset="100%" stop-opacity="0"/></radialGradient>
+          <filter id="gl2"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <rect width="260" height="180" fill="#0F0818"/>
+        <circle cx="130" cy="85" r="90" fill="url(#ge)"/>
+        <circle cx="130" cy="85" r="55" fill="#1A0F28" stroke="#9B59FF" stroke-width="1" opacity=".7"/>
+        <circle cx="130" cy="85" r="36" fill="#21133A" stroke="#D946EF" stroke-width="1.5" filter="url(#gl2)"/>
+        <text x="118" y="96" font-size="26" fill="#BEFF2E" filter="url(#gl2)">♪</text>
+        <circle cx="62" cy="52" r="3" fill="#FF6EB4" opacity=".8" filter="url(#gl2)"/>
+        <circle cx="198" cy="130" r="2.5" fill="#BEFF2E" opacity=".7" filter="url(#gl2)"/>
+        <circle cx="185" cy="44" r="2" fill="#FFB830" opacity=".9" filter="url(#gl2)"/>
+        <rect x="65" y="148" width="130" height="22" rx="11" fill="#1A0F28" stroke="#D946EF" stroke-width="1"/>
+        <text x="130" y="163" text-anchor="middle" font-size="9" fill="#C878FF" font-family="sans-serif">Viernes 25 · Auditorio Central</text>
+      </svg>
+      <span class="badge b-event">Evento</span>
+      <button class="save-btn" onclick="toggleSave(this,event)">♡</button>
+    </div>
+    <div class="c-body">
+      <div class="c-cat">Eventos</div>
+      <div class="c-title">Noche de Talentos UMSA 2025 — Entrada general</div>
+      <div class="c-price">Bs 25</div>
+    </div>
+    <a class="wa-btn" href="https://wa.me/59170000005?text=Hola!%20Quiero%20una%20entrada%20para%20la%20Noche%20de%20Talentos%20%F0%9F%8E%AA" target="_blank" onclick="event.stopPropagation()">
+      <svg class="wa-icon" viewBox="0 0 32 32" fill="none"><path d="M16 3.8C9.27 3.8 3.8 9.27 3.8 16c0 2.3.62 4.46 1.7 6.33L3.8 28.2l6.05-1.68A12.1 12.1 0 0016 28.2c6.73 0 12.2-5.47 12.2-12.2S22.73 3.8 16 3.8z" fill="rgba(255,255,255,0.2)"/><path d="M22.3 19.64c-.3-.15-1.77-.87-2.04-.97-.28-.1-.48-.15-.68.15s-.78.97-.96 1.17c-.17.2-.35.22-.65.07a8.17 8.17 0 01-2.4-1.48 9.05 9.05 0 01-1.66-2.07c-.17-.3-.02-.46.13-.6.13-.13.3-.34.45-.5.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.68-1.63-.93-2.24-.24-.58-.5-.5-.68-.51l-.58-.01c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.27.5 1.7.63.72.23 1.37.2 1.89.12.58-.09 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35z" fill="white"/></svg>
+      Contactar por WhatsApp
+    </a>
+    <div class="c-foot">
+      <div class="s-av" style="background:linear-gradient(135deg,#9B59FF,#D946EF)">CE</div>
+      <span class="s-name">Centro Est.</span>
+      <span class="s-uni">UMSA</span>
+      <span class="c-time">5h</span>
+    </div>
+  </div>
+
+  <!-- ★ TECNOLOGÍA ────────────────────────────── -->
+  <div class="card" data-cat="tecnologia">
+    <div class="c-img" style="background:linear-gradient(135deg,#080F1C,#0C1424)">
+      <svg viewBox="0 0 260 180" xmlns="http://www.w3.org/2000/svg">
+        <defs><radialGradient id="gtech" cx="50%" cy="50%" r="60%"><stop offset="0%" stop-color="#06EAD0" stop-opacity=".2"/><stop offset="100%" stop-opacity="0"/></radialGradient><filter id="gl3"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+        <rect width="260" height="180" fill="#080F1C"/>
+        <circle cx="120" cy="90" r="80" fill="url(#gtech)"/>
+        <rect x="72" y="30" width="108" height="140" rx="10" fill="#121E30" stroke="#06EAD0" stroke-width="1.5" filter="url(#gl3)"/>
+        <rect x="83" y="44" width="86" height="110" rx="5" fill="#080F1C"/>
+        <circle cx="126" cy="164" r="5" fill="#1E2E42"/>
+        <rect x="92" y="52" width="52" height="8" rx="4" fill="#BEFF2E" opacity=".9" filter="url(#gl3)"/>
+        <rect x="92" y="66" width="70" height="4" rx="2" fill="#1A2A3A"/>
+        <rect x="92" y="76" width="56" height="4" rx="2" fill="#1A2A3A"/>
+        <rect x="92" y="95" width="38" height="30" rx="6" fill="#06EAD0" opacity=".8" filter="url(#gl3)"/>
+        <rect x="136" y="95" width="28" height="30" rx="6" fill="#1A2A3A"/>
+        <rect x="186" y="44" width="9" height="96" rx="4.5" fill="#1A2A3A" stroke="#4A90FF" stroke-width="1"/>
+        <rect x="187" y="45" width="7" height="12" rx="2.5" fill="#4A90FF"/>
+      </svg>
+      <span class="badge b-new">Nuevo</span>
+      <button class="save-btn" onclick="toggleSave(this,event)">♡</button>
+    </div>
+    <div class="c-body">
+      <div class="c-cat">Tecnología</div>
+      <div class="c-title">iPad 10ma gen + Apple Pencil 2da gen</div>
+      <div class="c-price">Bs 4,200</div>
+    </div>
+    <a class="wa-btn" href="https://wa.me/59170000006?text=Hola%20Diego!%20Vi%20el%20iPad%20en%20UniMarket%20%F0%9F%92%BB" target="_blank" onclick="event.stopPropagation()">
+      <svg class="wa-icon" viewBox="0 0 32 32" fill="none"><path d="M16 3.8C9.27 3.8 3.8 9.27 3.8 16c0 2.3.62 4.46 1.7 6.33L3.8 28.2l6.05-1.68A12.1 12.1 0 0016 28.2c6.73 0 12.2-5.47 12.2-12.2S22.73 3.8 16 3.8z" fill="rgba(255,255,255,0.2)"/><path d="M22.3 19.64c-.3-.15-1.77-.87-2.04-.97-.28-.1-.48-.15-.68.15s-.78.97-.96 1.17c-.17.2-.35.22-.65.07a8.17 8.17 0 01-2.4-1.48 9.05 9.05 0 01-1.66-2.07c-.17-.3-.02-.46.13-.6.13-.13.3-.34.45-.5.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.68-1.63-.93-2.24-.24-.58-.5-.5-.68-.51l-.58-.01c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.27.5 1.7.63.72.23 1.37.2 1.89.12.58-.09 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35z" fill="white"/></svg>
+      Contactar por WhatsApp
+    </a>
+    <div class="c-foot">
+      <div class="s-av" style="background:linear-gradient(135deg,#06EAD0,#3B82F6)">DQ</div>
+      <span class="s-name">Diego Q.</span>
+      <span class="s-uni">UCB</span>
+      <span class="c-time">6h</span>
+    </div>
+  </div>
+
+  <!-- ★ VIVIENDA ──────────────────────────────── -->
+  <div class="card" data-cat="vivienda">
+    <div class="c-img" style="background:linear-gradient(135deg,#081412,#0C1C1A)">
+      <svg viewBox="0 0 260 180" xmlns="http://www.w3.org/2000/svg">
+        <defs><radialGradient id="ghome" cx="50%" cy="50%" r="55%"><stop offset="0%" stop-color="#06EAD0" stop-opacity=".2"/><stop offset="100%" stop-opacity="0"/></radialGradient><filter id="gl4"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+        <rect width="260" height="180" fill="#081412"/>
+        <circle cx="130" cy="90" r="80" fill="url(#ghome)"/>
+        <polygon points="130,34 205,76 205,152 55,152 55,76" fill="#0E2420" stroke="#06EAD0" stroke-width="1.5" filter="url(#gl4)"/>
+        <polygon points="130,22 218,72 42,72" fill="#142E2A" stroke="#06EAD0" stroke-width="1.5"/>
+        <rect x="67" y="96" width="28" height="28" rx="4" fill="#0A1C1A" stroke="#06EAD0" stroke-width="1"/>
+        <line x1="81" y1="96" x2="81" y2="124" stroke="#06EAD0" stroke-width=".6" opacity=".5"/>
+        <line x1="67" y1="110" x2="95" y2="110" stroke="#06EAD0" stroke-width=".6" opacity=".5"/>
+        <rect x="165" y="96" width="28" height="28" rx="4" fill="#0A1C1A" stroke="#06EAD0" stroke-width="1"/>
+        <line x1="179" y1="96" x2="179" y2="124" stroke="#06EAD0" stroke-width=".6" opacity=".5"/>
+        <line x1="165" y1="110" x2="193" y2="110" stroke="#06EAD0" stroke-width=".6" opacity=".5"/>
+        <rect x="114" y="112" width="32" height="40" rx="4" fill="#081412" stroke="#06EAD0" stroke-width="1"/>
+        <circle cx="140" cy="133" r="2.5" fill="#06EAD0" opacity=".8"/>
+      </svg>
+      <span class="badge b-house">Vivienda</span>
+      <button class="save-btn" onclick="toggleSave(this,event)">♡</button>
+    </div>
+    <div class="c-body">
+      <div class="c-cat">Vivienda</div>
+      <div class="c-title">Habitación amoblada Miraflores — WiFi y servicios incluidos</div>
+      <div class="c-price">Bs 1,200<span class="per">/mes</span></div>
+    </div>
+    <a class="wa-btn" href="https://wa.me/59170000007?text=Hola%20Mario!%20Vi%20la%20habitación%20en%20UniMarket%20%F0%9F%8F%A0" target="_blank" onclick="event.stopPropagation()">
+      <svg class="wa-icon" viewBox="0 0 32 32" fill="none"><path d="M16 3.8C9.27 3.8 3.8 9.27 3.8 16c0 2.3.62 4.46 1.7 6.33L3.8 28.2l6.05-1.68A12.1 12.1 0 0016 28.2c6.73 0 12.2-5.47 12.2-12.2S22.73 3.8 16 3.8z" fill="rgba(255,255,255,0.2)"/><path d="M22.3 19.64c-.3-.15-1.77-.87-2.04-.97-.28-.1-.48-.15-.68.15s-.78.97-.96 1.17c-.17.2-.35.22-.65.07a8.17 8.17 0 01-2.4-1.48 9.05 9.05 0 01-1.66-2.07c-.17-.3-.02-.46.13-.6.13-.13.3-.34.45-.5.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.68-1.63-.93-2.24-.24-.58-.5-.5-.68-.51l-.58-.01c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.27.5 1.7.63.72.23 1.37.2 1.89.12.58-.09 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35z" fill="white"/></svg>
+      Contactar por WhatsApp
+    </a>
+    <div class="c-foot">
+      <div class="s-av" style="background:linear-gradient(135deg,#06EAD0,#3B82F6)">MT</div>
+      <span class="s-name">Mario T.</span>
+      <span class="s-uni">UPEA</span>
+      <span class="c-time">1d</span>
+    </div>
+  </div>
+
+  <!-- ★ DISEÑO ─────────────────────────────────── -->
+  <div class="card" data-cat="servicios">
+    <div class="c-img" style="background:linear-gradient(135deg,#120A04,#1A1008)">
+      <svg viewBox="0 0 260 180" xmlns="http://www.w3.org/2000/svg">
+        <defs><radialGradient id="gdes" cx="50%" cy="50%" r="60%"><stop offset="0%" stop-color="#FFAC30" stop-opacity=".25"/><stop offset="100%" stop-opacity="0"/></radialGradient></defs>
+        <rect width="260" height="180" fill="#120A04"/>
+        <circle cx="130" cy="90" r="80" fill="url(#gdes)"/>
+        <rect x="44" y="38" width="172" height="110" rx="7" fill="#1E1408" stroke="#FFAC30" stroke-width="1.5"/>
+        <rect x="56" y="50" width="60" height="46" rx="4" fill="#2A1E0A"/>
+        <rect x="56" y="70" width="60" height="4" rx="2" fill="#FFAC30" opacity=".7"/>
+        <rect x="56" y="79" width="50" height="3" rx="2" fill="#3A2810"/>
+        <rect x="126" y="50" width="78" height="20" rx="4" fill="#2A1E0A"/>
+        <rect x="126" y="76" width="78" height="20" rx="4" fill="#2A1E0A"/>
+        <rect x="56" y="104" width="148" height="34" rx="4" fill="#1E1408"/>
+        <rect x="64" y="112" width="28" height="18" rx="4" fill="#FFAC30"/>
+        <rect x="98" y="112" width="28" height="18" rx="4" fill="#BEFF2E"/>
+        <rect x="132" y="112" width="28" height="18" rx="4" fill="#FF6EB4"/>
+        <rect x="166" y="112" width="28" height="18" rx="4" fill="#4A90FF"/>
+      </svg>
+      <span class="badge b-svc">Servicio</span>
+      <button class="save-btn" onclick="toggleSave(this,event)">♡</button>
+    </div>
+    <div class="c-body">
+      <div class="c-cat">Diseño</div>
+      <div class="c-title">Logos, flyers y branding completo para emprendimientos</div>
+      <div class="c-price">Bs 150<span class="per">/proyecto</span></div>
+    </div>
+    <a class="wa-btn" href="https://wa.me/59170000008?text=Hola%20Karla!%20Vi%20tu%20servicio%20de%20diseño%20en%20UniMarket%20%F0%9F%8E%A8" target="_blank" onclick="event.stopPropagation()">
+      <svg class="wa-icon" viewBox="0 0 32 32" fill="none"><path d="M16 3.8C9.27 3.8 3.8 9.27 3.8 16c0 2.3.62 4.46 1.7 6.33L3.8 28.2l6.05-1.68A12.1 12.1 0 0016 28.2c6.73 0 12.2-5.47 12.2-12.2S22.73 3.8 16 3.8z" fill="rgba(255,255,255,0.2)"/><path d="M22.3 19.64c-.3-.15-1.77-.87-2.04-.97-.28-.1-.48-.15-.68.15s-.78.97-.96 1.17c-.17.2-.35.22-.65.07a8.17 8.17 0 01-2.4-1.48 9.05 9.05 0 01-1.66-2.07c-.17-.3-.02-.46.13-.6.13-.13.3-.34.45-.5.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.68-1.63-.93-2.24-.24-.58-.5-.5-.68-.51l-.58-.01c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.27.5 1.7.63.72.23 1.37.2 1.89.12.58-.09 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35z" fill="white"/></svg>
+      Contactar por WhatsApp
+    </a>
+    <div class="c-foot">
+      <div class="s-av" style="background:linear-gradient(135deg,#FFAC30,#FF4D35)">KV</div>
+      <span class="s-name">Karla V.</span>
+      <span class="s-uni">ITSBO</span>
+      <span class="c-time">4h</span>
+    </div>
+  </div>
+
+  <!-- ★ LIBROS GRATIS ─────────────────────────── -->
+  <div class="card" data-cat="libros">
+    <div class="c-img" style="background:linear-gradient(135deg,#0A0A18,#0E0E22)">
+      <svg viewBox="0 0 260 180" xmlns="http://www.w3.org/2000/svg">
+        <defs><radialGradient id="gfree" cx="50%" cy="50%" r="55%"><stop offset="0%" stop-color="#BEFF2E" stop-opacity=".2"/><stop offset="100%" stop-opacity="0"/></radialGradient><filter id="gl5"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+        <rect width="260" height="180" fill="#0A0A18"/>
+        <circle cx="130" cy="90" r="80" fill="url(#gfree)"/>
+        <rect x="55" y="128" width="150" height="18" rx="4" fill="#151528" stroke="#BEFF2E" stroke-width="1"/>
+        <rect x="60" y="110" width="140" height="20" rx="4" fill="#101020" stroke="#8B5CF6" stroke-width="1"/>
+        <rect x="65" y="92" width="130" height="20" rx="4" fill="#12102A" stroke="#D946EF" stroke-width="1"/>
+        <rect x="70" y="44" width="120" height="50" rx="5" fill="#0D0B22" stroke="#4A90FF" stroke-width="1.5" filter="url(#gl5)"/>
+        <rect x="70" y="44" width="7" height="50" rx="2.5" fill="#4A90FF" opacity=".8"/>
+        <rect x="85" y="55" width="65" height="6" rx="3" fill="#4A90FF" opacity=".9"/>
+        <rect x="85" y="68" width="55" height="3" rx="2" fill="#1A1840"/>
+        <rect x="85" y="78" width="48" height="3" rx="2" fill="#1A1840"/>
+        <text x="130" y="146" text-anchor="middle" font-size="8.5" fill="#BEFF2E" font-family="sans-serif" font-weight="bold" filter="url(#gl5)">Pack Ingeniería 1er Año</text>
+        <circle cx="190" cy="44" r="4" fill="#BEFF2E" opacity=".5" filter="url(#gl5)"/>
+      </svg>
+      <span class="badge b-free">Gratis</span>
+      <button class="save-btn" onclick="toggleSave(this,event)">♡</button>
+    </div>
+    <div class="c-body">
+      <div class="c-cat">Libros</div>
+      <div class="c-title">Pack PDFs Ingeniería 1er año — todos los ramos</div>
+      <div class="c-price free">GRATIS</div>
+    </div>
+    <a class="wa-btn" href="https://wa.me/59170000009?text=Hola%20Rodrigo!%20Vi%20el%20pack%20de%20libros%20en%20UniMarket%20%F0%9F%93%9A" target="_blank" onclick="event.stopPropagation()">
+      <svg class="wa-icon" viewBox="0 0 32 32" fill="none"><path d="M16 3.8C9.27 3.8 3.8 9.27 3.8 16c0 2.3.62 4.46 1.7 6.33L3.8 28.2l6.05-1.68A12.1 12.1 0 0016 28.2c6.73 0 12.2-5.47 12.2-12.2S22.73 3.8 16 3.8z" fill="rgba(255,255,255,0.2)"/><path d="M22.3 19.64c-.3-.15-1.77-.87-2.04-.97-.28-.1-.48-.15-.68.15s-.78.97-.96 1.17c-.17.2-.35.22-.65.07a8.17 8.17 0 01-2.4-1.48 9.05 9.05 0 01-1.66-2.07c-.17-.3-.02-.46.13-.6.13-.13.3-.34.45-.5.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.68-1.63-.93-2.24-.24-.58-.5-.5-.68-.51l-.58-.01c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.27.5 1.7.63.72.23 1.37.2 1.89.12.58-.09 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35z" fill="white"/></svg>
+      Contactar por WhatsApp
+    </a>
+    <div class="c-foot">
+      <div class="s-av" style="background:linear-gradient(135deg,#8B5CF6,#D946EF)">RM</div>
+      <span class="s-name">Rodrigo M.</span>
+      <span class="s-uni">UCB</span>
+      <span class="c-time">2d</span>
+    </div>
+  </div>
+
+</div><!-- /feed -->
+
+<!-- ═══ BOTTOM NAV MÓVIL ═══ -->
+<nav class="bnav">
+  <div class="bnav-inner">
+    <div class="bnav-item active" onclick="setNav(this)">
+      <span class="bnav-icon">⊞</span><span>Feed</span>
+    </div>
+    <div class="bnav-item" onclick="setNav(this)">
+      <span class="bnav-icon">🔍</span><span>Buscar</span>
+    </div>
+    <div class="bnav-item" onclick="alert('¡Próximamente!')">
+      <div class="bnav-pub">+</div><span>Publicar</span>
+    </div>
+    <div class="bnav-item" onclick="setNav(this)">
+      <span class="bnav-icon">♡</span><span>Guardados</span>
+    </div>
+    <div class="bnav-item" onclick="setNav(this)">
+      <span class="bnav-icon">◎</span><span>Perfil</span>
+    </div>
+  </div>
+</nav>
+
+<script>
+/* ─── CURSOR DESKTOP ─── */
+const cur   = document.getElementById('cursor');
+const trail = document.getElementById('cursor-trail');
+let mx=0,my=0,tx=0,ty=0;
+if(window.matchMedia('(pointer:fine)').matches){
+  document.addEventListener('mousemove',e=>{
+    mx=e.clientX; my=e.clientY;
+    cur.style.left=mx+'px'; cur.style.top=my+'px';
+  });
+  (function animT(){
+    tx+=(mx-tx)*0.12; ty+=(my-ty)*0.12;
+    trail.style.left=tx+'px'; trail.style.top=ty+'px';
+    requestAnimationFrame(animT);
+  })();
+}
+
+/* ─── PARTICLES ─── */
+const canvas = document.getElementById('bgCanvas');
+const ctx    = canvas.getContext('2d');
+let W, H, particles=[];
+function resize(){ W=canvas.width=innerWidth; H=canvas.height=innerHeight; }
+resize(); addEventListener('resize',resize);
+
+const COLS=['#8B5CF6','#D946EF','#FF4D35','#06EAD0','#BEFF2E','#FFAC30'];
+class P{
+  constructor(){
+    this.x=Math.random()*W; this.y=Math.random()*H;
+    this.vx=(Math.random()-.5)*.25; this.vy=(Math.random()-.5)*.25;
+    this.r=Math.random()*1.4+.4;
+    this.col=COLS[Math.floor(Math.random()*COLS.length)];
+    this.a=Math.random()*.45+.08;
+    this.life=Math.random()*200+80; this.age=0;
+  }
+  tick(){
+    this.x+=this.vx; this.y+=this.vy; this.age++;
+    if(this.x<0||this.x>W||this.y<0||this.y>H||this.age>this.life) Object.assign(this,new P());
+  }
+  draw(){
+    ctx.save(); ctx.globalAlpha=this.a*(1-this.age/this.life);
+    ctx.fillStyle=this.col; ctx.shadowColor=this.col; ctx.shadowBlur=5;
+    ctx.beginPath(); ctx.arc(this.x,this.y,this.r,0,Math.PI*2); ctx.fill(); ctx.restore();
+  }
+}
+// Menos partículas en móvil
+const COUNT = window.innerWidth < 600 ? 60 : 100;
+for(let i=0;i<COUNT;i++) particles.push(new P());
+(function loop(){ ctx.clearRect(0,0,W,H); particles.forEach(p=>{p.tick();p.draw();}); requestAnimationFrame(loop); })();
+
+/* ─── CONTADOR ─── */
+function countUp(el,target,dur=1600){
+  let start=null;
+  const is2400 = target===2400;
+  (function step(ts){
+    if(!start) start=ts;
+    const p=Math.min((ts-start)/dur,1);
+    const e=1-Math.pow(1-p,4);
+    el.textContent = is2400 ? (2.4*e).toFixed(1)+'k' : Math.floor(target*e);
+    if(p<1) requestAnimationFrame(step);
+  })(performance.now());
+}
+setTimeout(()=>{
+  document.querySelectorAll('.stat-num[data-target]').forEach(el=>countUp(el,+el.dataset.target));
+},600);
+
+/* ─── 3D TILT (solo pointer:fine) ─── */
+if(window.matchMedia('(pointer:fine)').matches){
+  document.querySelectorAll('.card,.promo').forEach(card=>{
+    card.addEventListener('mousemove',e=>{
+      const r=card.getBoundingClientRect();
+      const x=((e.clientX-r.left)/r.width-.5)*10;
+      const y=((e.clientY-r.top)/r.height-.5)*-10;
+      card.style.transform=`perspective(600px) rotateX(${y}deg) rotateY(${x}deg) translateY(-4px)`;
+    });
+    card.addEventListener('mouseleave',()=>{ card.style.transform=''; });
+  });
+}
+
+/* ─── SCROLL REVEAL ─── */
+const obs = new IntersectionObserver(entries=>{
+  entries.forEach((e,i)=>{
+    if(e.isIntersecting){
+      setTimeout(()=>e.target.classList.add('visible'), i*55);
+      obs.unobserve(e.target);
+    }
+  });
+},{threshold:0.06});
+document.querySelectorAll('.card,.promo').forEach(el=>obs.observe(el));
+
+/* ─── SAVE ─── */
+function toggleSave(btn,e){
+  e.stopPropagation();
+  btn.classList.toggle('saved');
+  btn.textContent=btn.classList.contains('saved')?'♥':'♡';
+  if(btn.classList.contains('saved')){
+    btn.animate([{transform:'scale(1)'},{transform:'scale(1.5)'},{transform:'scale(1)'}],
+      {duration:280,easing:'cubic-bezier(0.34,1.56,0.64,1)'});
+  }
+}
+
+/* ─── FILTER CAT ─── */
+function filterCat(el){
+  document.querySelectorAll('.cat-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  const cat=el.dataset.cat;
+  document.querySelectorAll('#feed .card').forEach(card=>{
+    const show=cat==='all'||card.dataset.cat===cat;
+    card.style.display=show?'':'none';
+    if(show){
+      card.classList.remove('visible');
+      card.style.animation='none';
+      card.offsetHeight;
+      card.classList.add('visible');
+    }
+  });
+  document.querySelector('.promo').style.display='';
+}
+
+/* ─── SEARCH ─── */
+document.getElementById('searchInput').addEventListener('input',function(){
+  const q=this.value.toLowerCase();
+  document.querySelectorAll('#feed .card').forEach(card=>{
+    const t=card.querySelector('.c-title')?.textContent.toLowerCase()||'';
+    card.style.display=(!q||t.includes(q))?'':'none';
+  });
+});
+
+/* ─── BOTTOM NAV ─── */
+function setNav(el){
+  document.querySelectorAll('.bnav-item').forEach(i=>i.classList.remove('active'));
+  el.classList.add('active');
+}
+</script>
+</body>
+</html>
